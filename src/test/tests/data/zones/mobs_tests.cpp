@@ -489,15 +489,16 @@ TEST_CASE("Production ambient mob rows carry visible actor class flags and pinne
         CHECK(actorClass->second.propertyFlags == 23);
     }
 
-    constexpr std::array<ExpectedSpawn, 3> expected = { {
+    constexpr std::array<ExpectedSpawn, 4> expected = { {
         { 128232, { 91.262, 44.324, -47.474, 3.090 }, 4, 5, "Chigoe_128_1" },
         { 128611, { 601.105, 44.735, 261.248, 0.000 }, 42, 42, "Nm_Gluttonous_Gertrude_128_1" },
         { 132344, { 1205.730, -70.500, -1153.130, 0.000 }, 42, 42, "Bomb_Baron" },
+        { 148699, { -1880.000, 258.883, 116.000, 0.000 }, 53, 53, "Stollenwurm" },
     } };
 
     const auto loaded = bahamut::map::QueryAmbientMobs{ population }.GetAmbientMobRows();
     REQUIRE(loaded.Succeeded());
-    CHECK(loaded.rows.size() == 7206U);
+    CHECK(loaded.rows.size() == 7207U);
     for (const ExpectedSpawn& value : expected)
     {
         const auto found = std::find_if(
@@ -511,6 +512,17 @@ TEST_CASE("Production ambient mob rows carry visible actor class flags and pinne
         CHECK(found->maxLevel == value.maxLevel);
         CHECK(found->runtimeUniqueId == value.alias);
         CHECK(found->poolOverrides.attack == 40U);
+        if (value.battleNpcId == 148699U)
+        {
+            CHECK(found->zoneId == 148U);
+            CHECK(found->actorClassId == 2102219U);
+            CHECK(found->displayNameId == 3102224U);
+            CHECK((found->propertyFlags & 1U) != 0U);
+            CHECK(found->isHostile);
+            CHECK(found->isNotorious);
+            CHECK(found->poolOverrides.hp == 14000U);
+            CHECK(found->respawnTimeSeconds == 180U);
+        }
     }
 }
 

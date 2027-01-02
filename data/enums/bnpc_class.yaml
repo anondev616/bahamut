@@ -338,3 +338,5 @@ values:
   # xivl-captures:studies/gamerescape-tables/derived/mob-client-crosscheck.csv
   SPITFIRE:
     id: 2106207
+  STOLLENWURM:
+    id: 2102219

@@ -1354,6 +1354,19 @@ class DirectPopulationTests(unittest.TestCase):
             for name in ("lockes_lie_236", "turtleback_island_237")
         }
 
+    def test_fatal_seduction_stollenwurm_is_the_western_highlands_hunt(self):
+        zone = self.data["zones"]["coerthas_western_highlands"]
+        spawn = zone["spawns"][148699]
+        template = zone["templates"][spawn["template"]]
+        pool = self.data["profiles"][template["pool"]]
+        self.assertEqual(spawn["unique_id"], "Stollenwurm")
+        self.assertEqual(spawn["level"], [53, 53])
+        self.assertEqual(spawn["at"], [-1880.0, 258.883, 116.0, 0.0])
+        self.assertTrue(template["attributes"]["is_ambient"])
+        self.assertEqual(template["attributes"]["respawn_time"], 180)
+        self.assertEqual(pool["actor_class_id"], 2102219)
+        self.assertTrue(pool["is_notorious"])
+
     def test_com0g5_rootslake_group_levels(self):
         # One level 30 clay golem and three level 17 golem tenders
         # (FuGXsBkM3IM 4:48 and 6:01-6:17, 9QbPDADctoI 9:11).
@@ -1560,6 +1573,7 @@ class DirectPopulationTests(unittest.TestCase):
             "phaia_3080": 6025,
             "queen_gougou_3088": 6029,
             "spitfire_3101": 6035,
+            "stollenwurm": 5020,
         }
         self.assertEqual(
             {
