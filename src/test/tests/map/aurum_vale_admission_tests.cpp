@@ -1,6 +1,7 @@
 #include "harness/test_application.h"
 #include "harness/test_player.h"
 
+#include "actor/character_persistence.h"
 #include "actor/character_state.h"
 #include "ipc_structs.h"
 #include "map/map_runtime_social.h"
@@ -105,7 +106,7 @@ public:
             REQUIRE(players[index]->CompleteZoneIn().succeeded);
             if (isDragoon)
             {
-                const auto persisted       = players[index]->ProgressionSnapshot(true);
+                const auto persisted       = Persisted(spec.sessionId);
                 const auto checkAntecedent = [&](const std::string& name, std::int32_t value)
                 {
                     const auto found = std::find_if(persisted.vars.begin(), persisted.vars.end(), [&](const auto& var)
@@ -132,6 +133,23 @@ public:
         REQUIRE(session != nullptr);
         REQUIRE(session->character.has_value());
         return *session;
+    }
+
+    bahamut::map::CharacterCore Persisted(std::uint32_t id)
+    {
+        const auto loaded = bahamut::map::LoadCharacterCore(Session(id).character->id);
+        REQUIRE(loaded.Succeeded());
+        REQUIRE(loaded.character.has_value());
+        return *loaded.character;
+    }
+
+    // Fixture placement deliberately preserves the current private instance.
+    void Place(std::uint32_t id, double x, double y, double z)
+    {
+        auto& position = Session(id).character->position;
+        position.x     = x;
+        position.y     = y;
+        position.z     = z;
     }
 
     void Sync(std::size_t count)
@@ -356,7 +374,7 @@ TEST_CASE("Aurum Vale's admitted Dragoon can collect the fourth piece only after
 
     // Fixture positions isolate server event authorization from navigating
     // the maze. Actual client traversal must be tested independently.
-    player.Place(-678.0, 163.31, 1233.0);
+    party.Place(player.SessionId(), -678.0, 163.31, 1233.0);
     player.SeedStreamedActor(coffer);
     const auto denied = player.StartEvent(coffer, "talkDefault", 1);
     CHECK_FALSE(Delegates(denied.clientSends, "processEvent_getAF_info"));
@@ -376,18 +394,18 @@ TEST_CASE("Aurum Vale's admitted Dragoon can collect the fourth piece only after
     {
         REQUIRE(party.app.Runtime().DamageMob(wasp, kLeader, 100000).Succeeded());
     }
-    player.Place(-670.25, 175.766, 1358.25);
+    party.Place(player.SessionId(), -670.25, 175.766, 1358.25);
     party.Tick();
 
     auto& other = *party.players[1];
-    other.Place(-678.0, 163.31, 1233.0);
+    party.Place(other.SessionId(), -678.0, 163.31, 1233.0);
     const auto unrelated = other.StartEvent(coffer, "talkDefault", 1);
     CHECK_FALSE(Delegates(unrelated.clientSends, "processEvent_getAF_info"));
     CHECK(other.ItemCount(bag, item) == 0);
 
-    const auto before = player.ProgressionSnapshot(true).classExperience.GetExperienceForClassId(bahamut::ClassId::Lnc);
+    const auto before = party.Persisted(player.SessionId()).classExperience.GetExperienceForClassId(bahamut::ClassId::Lnc);
     REQUIRE(before);
-    player.Place(-678.0, 163.31, 1233.0);
+    party.Place(player.SessionId(), -678.0, 163.31, 1233.0);
     player.SeedStreamedActor(coffer);
     const auto talk = player.StartEvent(coffer, "talkDefault", 1);
     INFO(talk.errorName);
@@ -395,7 +413,7 @@ TEST_CASE("Aurum Vale's admitted Dragoon can collect the fourth piece only after
     REQUIRE(Delegates(talk.clientSends, "processEvent_getAF_info"));
     REQUIRE(player.UpdateEvent().succeeded);
     CHECK(player.ItemCount(bag, item) == 1);
-    const auto state = player.ProgressionSnapshot(true);
+    const auto state = party.Persisted(player.SessionId());
     CHECK(std::find(state.completedQuests.begin(), state.completedQuests.end(), qid) != state.completedQuests.end());
     CHECK_FALSE(player.HasQuest(qid));
     const auto after = state.classExperience.GetExperienceForClassId(bahamut::ClassId::Lnc);
@@ -404,5 +422,5 @@ TEST_CASE("Aurum Vale's admitted Dragoon can collect the fourth piece only after
     const auto retry = player.StartEvent(coffer, "talkDefault", 1);
     CHECK_FALSE(Delegates(retry.clientSends, "processEvent_getAF_info"));
     CHECK(player.ItemCount(bag, item) == 1);
-    CHECK(player.ProgressionSnapshot(true).classExperience.GetExperienceForClassId(bahamut::ClassId::Lnc) == after);
+    CHECK(party.Persisted(player.SessionId()).classExperience.GetExperienceForClassId(bahamut::ClassId::Lnc) == after);
 }
