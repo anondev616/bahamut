@@ -105,7 +105,7 @@ describe('Double Dragoon', function()
             assert(p.player:itemCount(bag, chest[3]) == 1, chest[2])
             interact(p, chest[1], chest[2], 'talk'):expectNoDelegatedEvent('processEvent_getAF_info')
             assert(p.player:getCharVar(prog) == index + 1)
-            p.player:reconnect()
+            assert(p.player:reconnect().succeeded)
             for held = 1, index do assert(p.player:itemCount(bag, route[held][3]) == 1) end
 
             assert(p.player:observeQuestRewards(questId, 0, 8, true).experience == before)

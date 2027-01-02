@@ -3,6 +3,7 @@
 #include "harness/event_packet_harness.h"
 #include "harness/test_application.h"
 
+#include "actor/character_persistence.h"
 #include "actor/script/script_actor_lookup.h"
 #include "actor/system_actor_spawn.h"
 #include "director/mob_spawn_points.h"
@@ -25,6 +26,7 @@
 #include <chrono>
 #include <optional>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -169,6 +171,20 @@ LoginResult TestPlayer::Login(const bahamut::ipc::AdmissionStatus& admissionStat
     return FinishLogin();
 }
 
+LoginResult TestPlayer::Reconnect()
+{
+    bahamut::ipc::SessionEnd end;
+    end.sessionId     = sessionId_;
+    const auto result = application_.Runtime().ProcessSessionEnd(end);
+    if (!result.Succeeded())
+    {
+        LoginResult failed;
+        failed.errorName = std::string(bahamut::map::ToString(result.error));
+        return failed;
+    }
+    return Login();
+}
+
 LoginResult TestPlayer::FinishLogin()
 {
     LoginResult                                 loginResult;
@@ -307,6 +323,25 @@ EventCallResult TestPlayer::UpdateEvent(
 
     return ToEventCallResult(
         application_.Runtime().ProcessClientPacketStream(*bytes));
+}
+
+bahamut::map::CharacterCore TestPlayer::ProgressionSnapshot(bool persisted) const
+{
+    const auto* session = application_.Runtime().Sessions().GetSession(sessionId_);
+    if (session == nullptr || !session->character.has_value())
+    {
+        throw std::runtime_error("progression observation requires a logged-in test character");
+    }
+    if (!persisted)
+    {
+        return *session->character;
+    }
+    const auto loaded = bahamut::map::LoadCharacterCore(session->character->id);
+    if (!loaded.Succeeded() || !loaded.character.has_value())
+    {
+        throw std::runtime_error("persisted progression observation could not load the test character");
+    }
+    return *loaded.character;
 }
 
 bool TestPlayer::HasQuest(std::uint32_t questId) const

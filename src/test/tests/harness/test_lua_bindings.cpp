@@ -186,8 +186,35 @@ void RegisterTestBindings(sol::state& lua, SettingsScopeManager& settingsScopes)
             {
                 return player.SendChat(message, trailingPadding);
             }),
+        "reconnect",
+        &TestPlayer::Reconnect,
         "hasQuest",
         &TestPlayer::HasQuest,
+        "observeQuestRewards",
+        [](const TestPlayer& self, std::uint32_t questId, std::uint32_t commandId, std::uint8_t classId, bool persisted, sol::this_state state)
+        {
+            const auto      character = self.ProgressionSnapshot(persisted);
+            sol::state_view lua(state);
+            auto            observation = lua.create_table();
+            observation["commandOwned"] = std::find(character.acquiredCommands.begin(), character.acquiredCommands.end(), commandId) != character.acquiredCommands.end();
+            observation["completed"]    = std::find(character.completedQuests.begin(), character.completedQuests.end(), questId) != character.completedQuests.end();
+            observation["active"]       = false;
+            for (const auto& quest : character.scenarioQuests)
+            {
+                if (quest.questId == questId)
+                {
+                    observation["active"] = true;
+                    observation["phase"]  = quest.currentPhase;
+                }
+            }
+            const auto experience = character.classExperience.GetExperienceForClassId(bahamut::ClassIdFromValue(classId));
+            if (!experience.has_value())
+            {
+                throw std::invalid_argument("quest reward observation requires a supported class");
+            }
+            observation["experience"] = *experience;
+            return observation;
+        },
         "questPhase",
         &TestPlayer::QuestPhase,
         "questFlag",

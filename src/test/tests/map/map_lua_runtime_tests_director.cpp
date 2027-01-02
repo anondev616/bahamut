@@ -108,6 +108,8 @@ static bahamut::map::MapSession MakeContentRosterSession(const std::string& area
     pushActor(5, true, false, false, dead, 500);   // dead-state ally (filtered)
     pushActor(6, false, false, false, active, 0);  // prop, never rostered
 
+    session.zoneInComplete                      = true;
+    session.character->currentContentInstanceId = bahamut::map::ContentScopeIdOf(contentArea);
     session.contentAreas.push_back(std::move(contentArea));
     return session;
 }
@@ -846,6 +848,8 @@ TEST_CASE("Lua host runtime drives SimpleContent30010 OnUpdate in the not engage
     contentArea.spawnedActorIds.push_back(wolf.actorId);
     contentArea.spawnedActors.push_back(std::move(wolf));
 
+    session.zoneInComplete                      = true;
+    session.character->currentContentInstanceId = bahamut::map::ContentScopeIdOf(contentArea);
     session.contentAreas.push_back(std::move(contentArea));
 
     bahamut::map::MapLuaRuntimeStatus status =

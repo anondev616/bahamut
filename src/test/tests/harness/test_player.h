@@ -10,6 +10,13 @@
 #include <utility>
 #include <vector>
 
+namespace bahamut::map
+{
+
+struct CharacterCore;
+
+}
+
 namespace bahamut::test
 {
 
@@ -50,6 +57,7 @@ public:
     }
 
     [[nodiscard]] LoginResult Login(const bahamut::ipc::AdmissionStatus& admissionStatus = {});
+    [[nodiscard]] LoginResult Reconnect();
     [[nodiscard]] LoginResult FinishLogin();
 
     // trailingPadding follows the message NUL to model stale wire bytes.
@@ -70,6 +78,7 @@ public:
         std::optional<std::uint8_t>      eventType      = std::nullopt,
         const std::vector<std::uint8_t>& luaParams      = {});
 
+    [[nodiscard]] bahamut::map::CharacterCore ProgressionSnapshot(bool persisted) const;
     [[nodiscard]] bool          HasQuest(std::uint32_t questId) const;
     [[nodiscard]] std::uint32_t QuestPhase(std::uint32_t questId) const;
     [[nodiscard]] bool          QuestFlag(std::uint32_t questId, std::uint8_t bit) const;
