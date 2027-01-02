@@ -30,6 +30,8 @@ describe('job action quest rewards', function()
     -- Quests 111201, 111202, 111221, 111261, 111262, 111281, 111301 and 111321 settle natively and are
     -- covered by the job specs under scripts/tests/quests/job/.
     -- Additional native job quests are covered by their focused progression specs.
+    -- 111326 (Into the Dragon's Maw) now settles natively: its independent
+    -- command grant, refusal and replay are covered by drg_into_the_dragons_maw.lua.
     local rewards =
     {
         { 111282, 27147, 'scripts/quests/job/pld/02_Honor_Lost.lua' },
@@ -43,7 +45,6 @@ describe('job action quest rewards', function()
         { 111222, 27107, 'scripts/quests/job/mnk/02_Insulted_Intelligence.lua' },
         { 111223, 27109, 'scripts/quests/job/mnk/03_The_Pursuit_of_Power.lua' },
         { 111224, 27118, 'scripts/quests/job/mnk/04_Good_Vibrations.lua' },
-        { 111326, 27268, 'scripts/quests/job/drg/06_Into_the_Dragons_Maw.lua' },
         { 111325, 27277, 'scripts/quests/job/drg/05_Fatal_Seduction.lua' },
         { 111306, 27227, 'scripts/quests/job/brd/06_Requiem_for_the_Fallen.lua' },
         { 111304, 27232, 'scripts/quests/job/brd/04_Doing_It_the_Bard_Way.lua' },

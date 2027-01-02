@@ -1592,6 +1592,28 @@ templates:
       recast_ms: 0
       cast_type: 0
       despawn_on_condition_loss: true
+  drg0j6_estinien:
+    id: 143920
+    pool: drg0j6_estinien
+    script: ''
+    attributes:
+      private_area_name: SimpleContentDrg0j601
+      private_area_level: 0
+      spawn_type: 1
+      is_ambient: false
+      respawn_time: 0
+      hp: 24000
+  drg0j6_greywine:
+    id: 143921
+    pool: drg0j6_greywine
+    script: ''
+    attributes:
+      private_area_name: SimpleContentDrg0j601
+      private_area_level: 0
+      spawn_type: 1
+      is_ambient: false
+      respawn_time: 0
+      hp: 18000
 spawns:
   143128:
     template: goblin_headman_1015
@@ -5215,3 +5237,17 @@ spawns:
     level: [1, 1]
     unique_id: guildleve_1109_circle_2
     roams: false
+  143920:
+    template: drg0j6_estinien
+    at: [616.001, 221.792, 555.998, -1.570]
+    level: [50, 50]
+    unique_id: Drg0j6_Estinien
+    roams: false
+    member: 110
+  143921:
+    template: drg0j6_greywine
+    at: [616.001, 225.441, 567.999, -1.570]
+    level: [50, 50]
+    unique_id: Drg0j6_Greywine
+    roams: false
+    member: 111

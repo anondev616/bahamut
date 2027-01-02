@@ -75,6 +75,7 @@ bahamut.instance.lookup =
     SimpleContentMnk0j101 = 'Eastern_Thanalan/Brother_from_Another_Mother',
     SimpleContentPld0j101 = 'Western_Thanalan/Paladins_Pledge',
     SimpleContentDrg0j101 = 'East_Shroud/Eye_of_the_Dragon',
+    SimpleContentDrg0j601 = 'Coerthas_Central_Highlands/Into_the_Dragons_Maw',
     SimpleContentBrd0j101 = 'South_Shroud/A_Song_of_Bards_and_Bowmen',
 }
 
@@ -332,6 +333,11 @@ bahamut.instance.outcomes =
     SimpleContentPld0j101 =
     {
         winSignal = 'pld0j1WanderersDefeated',
+        canFail = true,
+    },
+    SimpleContentDrg0j601 =
+    {
+        winSignal = 'drg0j6EnemiesDefeated',
         canFail = true,
     },
     SimpleContentDrg0j101 =

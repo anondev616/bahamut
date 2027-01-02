@@ -6967,7 +6967,8 @@ INSERT INTO actor_class VALUES (2289034, '', 3280316, 0, NULL);
 INSERT INTO actor_class VALUES (2289035, '', 3280317, 0, NULL);
 INSERT INTO actor_class VALUES (2289036, '', 3280318, 0, NULL);
 INSERT INTO actor_class VALUES (2289037, '', 3280319, 0, NULL);
-INSERT INTO actor_class VALUES (2289038, '', 3280320, 0, NULL);
+-- xivl-client-scripts:lua/scripts/chara/npc/monster/fighter/fighterenemydragoonquestdrg0j6.calls.json
+INSERT INTO actor_class VALUES (2289038, '/Chara/Npc/Monster/Fighter/FighterEnemyDragoonQuestDrg0J6', 3280320, @BATTLE_NPC_PROPERTY_FLAGS, @EMPTY_TALK_NOTICE_CONDITIONS);
 INSERT INTO actor_class VALUES (2289039, '', 3280321, 0, NULL);
 INSERT INTO actor_class VALUES (2289040, '', 3280322, 0, NULL);
 INSERT INTO actor_class VALUES (2289041, '', 3280323, 0, NULL);

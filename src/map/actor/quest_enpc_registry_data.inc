@@ -3931,6 +3931,7 @@ namespace detail
         entry.altUniqueIds.push_back("Pld0j1_Battle_Entry");
         entry.altUniqueIds.push_back("Drg0j1_Battle_Entry");
         entry.altUniqueIds.push_back("Brd0j1_Battle_Entry");
+        entry.altUniqueIds.push_back("Drg0j6_Battle_Entry");
         entry.conditions.pushWithCircleEventConditions.push_back({ "pushDefault", 6.0F, false, true, true });
         entries.push_back(std::move(entry));
     }

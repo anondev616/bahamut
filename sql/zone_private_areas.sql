@@ -16,6 +16,7 @@ SET @ZONE_LOWER_LA_NOSCEA    = 128;
 SET @ZONE_EASTERN_LA_NOSCEA  = 130;
 SET @ZONE_LIMSA_LOMINSA      = 133;
 SET @ZONE_SAILORS_WARD       = 140;
+SET @ZONE_COERTHAS_CENTRAL_HIGHLANDS = 143;
 SET @ZONE_COERTHAS_EASTERN_LOWLANDS = 145;
 SET @ZONE_CENTRAL_SHROUD     = 150;
 SET @ZONE_EAST_SHROUD        = 151;
@@ -139,3 +140,4 @@ INSERT INTO `zone_private_areas` VALUES (97, @ZONE_WESTERN_THANALAN, '/Area/Priv
 INSERT INTO `zone_private_areas` VALUES (98, @ZONE_EAST_SHROUD, '/Area/PrivateArea/Content/PrivateAreaMasterSimpleContent', 'SimpleContentDrg0j101', 1, 52, 52, 13);
 INSERT INTO `zone_private_areas` VALUES (99, @ZONE_SOUTH_SHROUD, '/Area/PrivateArea/Content/PrivateAreaMasterSimpleContent', 'SimpleContentBrd0j101', 1, 52, 52, 13);
 INSERT INTO `zone_private_areas` VALUES (100, @ZONE_EASTERN_THANALAN, '/Area/PrivateArea/Content/PrivateAreaMasterSimpleContent', 'SimpleContentMnk0j101', 1, 68, 68, 25);
+INSERT INTO `zone_private_areas` VALUES (102, @ZONE_COERTHAS_CENTRAL_HIGHLANDS, '/Area/PrivateArea/Content/PrivateAreaMasterSimpleContent', 'SimpleContentDrg0j601', 1, 55, 55, 15);

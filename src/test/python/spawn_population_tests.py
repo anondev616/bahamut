@@ -305,7 +305,11 @@ class IncomingSqlOwnerIntegrationTests(unittest.TestCase):
             for spawn_id, quest_id in _seed_rows("actor_spawn_quest_gates")
         ]
         # The ten below are the Com0g6 echo and Com0l6/Com0u6 landing gates.
-        self.assertEqual(len(gates), 154)
+        self.assertEqual(len(gates), 155)
+        self.assertIn((3474, 111326), gates)
+        self.assertEqual(spawns[3474]["unique_id"], "Drg0j6_Battle_Entry")
+        self.assertEqual(spawns[3474]["zone_id"], 143)
+        self.assertEqual(spawns[3474]["private_area_name"], "")
         declared = [
             (3243, 111406),
             (3244, 111806),
@@ -1353,6 +1357,35 @@ class DirectPopulationTests(unittest.TestCase):
             name: cls.data["zones"][name]
             for name in ("lockes_lie_236", "turtleback_island_237")
         }
+
+    def test_dragons_maw_has_two_private_fight_targets(self):
+        zone = self.data["zones"]["coerthas_central_highlands"]
+        expected = {
+            143920: (110, 2289038, 24000, "Drg0j6_Estinien"),
+            143921: (111, 2202208, 18000, "Drg0j6_Greywine"),
+        }
+        for spawn_id, (member, actor_class, hp, name) in expected.items():
+            spawn = zone["spawns"][spawn_id]
+            template = zone["templates"][spawn["template"]]
+            pool = self.data["profiles"][template["pool"]]
+            self.assertEqual(spawn["member"], member)
+            self.assertEqual(spawn["unique_id"], name)
+            self.assertEqual(spawn["level"], [50, 50])
+            self.assertFalse(template["attributes"]["is_ambient"])
+            self.assertEqual(
+                template["attributes"]["private_area_name"], "SimpleContentDrg0j601"
+            )
+            self.assertEqual(template["attributes"]["hp"], hp)
+            self.assertEqual(pool["actor_class_id"], actor_class)
+            self.assertTrue(pool["is_hostile"])
+
+        classes = (ROOT / "sql/actor_class.sql").read_text(encoding="utf-8")
+        self.assertIn(
+            "VALUES (2289038, '/Chara/Npc/Monster/Fighter/"
+            "FighterEnemyDragoonQuestDrg0J6', 3280320, "
+            "@BATTLE_NPC_PROPERTY_FLAGS, @EMPTY_TALK_NOTICE_CONDITIONS);",
+            classes,
+        )
 
     def test_com0g5_rootslake_group_levels(self):
         # One level 30 clay golem and three level 17 golem tenders

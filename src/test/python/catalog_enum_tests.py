@@ -219,10 +219,10 @@ class CatalogEnumTests(unittest.TestCase):
                 )
             )
 
-        self.assertEqual(len(rows), 2445)
+        self.assertEqual(len(rows), 2446)
         self.assertEqual(
             digest.hexdigest(),
-            "e54c15d8e8b7548433bda889d14c1c17cde14fb2fd0290ea41b0eb6e38341836",
+            "652c28a4c92c20634edc5b34e38125a9c8b95b397aca77de28f89ea4dbc5066f",
         )
         rotations = {
             3226: 2.474,
@@ -232,6 +232,23 @@ class CatalogEnumTests(unittest.TestCase):
             3398: 1.428,
         }
         rows_by_id = {int(row[0]): row for row in rows}
+        # Into the Dragon's Maw's single added source placement, including its
+        # ownership and coordinates; all existing XYZ rows remain digest-pinned.
+        self.assertEqual(
+            rows_by_id[3474][:10],
+            (
+                3474,
+                1090008,
+                "Drg0j6_Battle_Entry",
+                143,
+                "",
+                0,
+                604.100,
+                219.390,
+                561.960,
+                0.000,
+            ),
+        )
         for actor_id, rotation in rotations.items():
             with self.subTest(actor_id=actor_id):
                 self.assertEqual(rows_by_id[actor_id][9], rotation)
