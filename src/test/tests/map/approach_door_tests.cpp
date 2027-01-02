@@ -230,3 +230,74 @@ TEST_CASE("A stronghold gate reaches further than a dungeon door", "[map][approa
     check(174, "Zaharak_Door_15835", { "open" });
     check(176, "Nanawa_Mines_Door_Entrance_2720", {});
 }
+
+TEST_CASE("U'Ghamaro gates wait for the whole public keeper group and close on repop", "[map][stronghold-gate]")
+{
+    TestApplication app;
+    const auto      north  = Door(137, "Seadun6_Door_Dome2605");
+    const auto      first  = Door(137, "Seadun6_Door_Centralfurnaces");
+    auto            keeper = [&](std::uint32_t id)
+    {
+        AmbientMobSpawn spawn;
+        spawn.bnpcId         = id;
+        spawn.spawn          = north;
+        spawn.spawn.actorId  = 0x42000000U + id;
+        spawn.spawn.uniqueId = std::to_string(id);
+        spawn.spawn.position.x += 2;
+        spawn.spawn.battleKind   = ScriptActorBattleKind::HostileBattleNpc;
+        spawn.poolOverrides.hp   = 100;
+        spawn.respawnTimeSeconds = 60;
+        return spawn;
+    };
+    auto& runtime = app.Runtime();
+    runtime.SetAmbientMobSpawns({ keeper(137228), keeper(137152), keeper(137156), keeper(137169) });
+    auto walker = Enter(app, 137, north);
+    REQUIRE(std::ranges::find(walker.Session().streamedActorIds, north.actorId) != walker.Session().streamedActorIds.end());
+    auto& movement = runtime.Movement();
+    movement.TickApproachDoors(2000);
+    CHECK(walker.Told(runtime.DrainPendingSessionSends(walker.id), north.actorId).empty());
+    auto defeat = [&](std::uint32_t id)
+    {
+        const auto actorId = 0x42000000U + id;
+        auto*      mob     = runtime.Mobs().Find(actorId);
+        REQUIRE(mob != nullptr);
+        REQUIRE(runtime.DamageMob(actorId, walker.Session().ActorId(), 100000U).Succeeded());
+        REQUIRE(mob->IsKO());
+    };
+    auto removeCorpse = [&](std::uint32_t id, std::uint64_t at)
+    {
+        const auto actorId = 0x42000000U + id;
+        auto*      mob     = runtime.Mobs().Find(actorId);
+        REQUIRE(mob != nullptr);
+        mob->corpseRemoveAtMillis = at;
+        REQUIRE(runtime.TickMobAt(actorId, at).Succeeded());
+        CHECK(runtime.Mobs().Get(actorId) == nullptr);
+    };
+    auto announced = [](const auto& sends, std::uint16_t id)
+    {
+        return std::ranges::any_of(sends, [id](const auto& packet)
+                                   {
+                                       return HasOpcode(packet, MapServerOpcode::GameMessageWithoutActor1) &&
+                                              packet.payload.size() >= 8 && ReadUInt16At(packet.payload, 4) == id;
+                                   });
+    };
+    defeat(137228);
+    removeCorpse(137228, 10000);
+    runtime.TickMobMaintenance(80000);
+    CHECK(runtime.Mobs().Get(0x42000000U + 137228) == nullptr);
+    CHECK(walker.Told(runtime.DrainPendingSessionSends(walker.id), north.actorId).empty());
+    defeat(137152);
+    const auto opened = runtime.DrainPendingSessionSends(walker.id);
+    CHECK(walker.Told(opened, north.actorId) == std::vector<std::string>{ "open" });
+    CHECK(walker.Told(opened, first.actorId).empty());
+    CHECK(announced(opened, 60045));
+    CHECK_FALSE(announced(opened, 60043));
+    removeCorpse(137152, 81000);
+    CHECK(walker.Told(runtime.DrainPendingSessionSends(walker.id), north.actorId).empty());
+    runtime.TickMobMaintenance(142000);
+    CHECK(runtime.Mobs().Get(0x42000000U + 137228) != nullptr);
+    CHECK(runtime.Mobs().Get(0x42000000U + 137152) != nullptr);
+    const auto closed = runtime.DrainPendingSessionSends(walker.id);
+    CHECK(walker.Told(closed, north.actorId) == std::vector<std::string>{ "clos" });
+    CHECK(announced(closed, 60046));
+}

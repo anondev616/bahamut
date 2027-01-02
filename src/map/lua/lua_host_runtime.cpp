@@ -433,6 +433,41 @@ std::shared_ptr<const ApproachDoorCatalog> parseApproachDoorCatalog(const sol::t
         }
         result.doors.push_back(std::move(row));
     }
+    const sol::object guarded = catalog["guardedGates"];
+    if (guarded.get_type() != sol::type::lua_nil)
+    {
+        if (guarded.get_type() != sol::type::table)
+        {
+            return {};
+        }
+        for (const auto& entry : guarded.as<sol::table>())
+        {
+            if (entry.first.get_type() != sol::type::string || entry.second.get_type() != sol::type::table)
+            {
+                return {};
+            }
+            const auto        row          = entry.second.as<sol::table>();
+            const sol::object keepers      = row["keepers"];
+            const auto        openMessage  = readAirshipUnsigned(row["openMessage"]);
+            const auto        closeMessage = readAirshipUnsigned(row["closeMessage"]);
+            if (keepers.get_type() != sol::type::table || !openMessage || !closeMessage ||
+                std::max(*openMessage, *closeMessage) > std::numeric_limits<std::uint16_t>::max())
+            {
+                return {};
+            }
+            GuardedGateBinding binding{ entry.first.as<std::string>(), {}, static_cast<std::uint16_t>(*openMessage), static_cast<std::uint16_t>(*closeMessage) };
+            for (const auto& keeper : keepers.as<sol::table>())
+            {
+                const auto id = readAirshipUnsigned(keeper.second);
+                if (!id)
+                {
+                    return {};
+                }
+                binding.keepers.push_back(*id);
+            }
+            result.guardedGates.push_back(std::move(binding));
+        }
+    }
     std::sort(result.doors.begin(), result.doors.end(), [](const ApproachDoorEntry& left, const ApproachDoorEntry& right)
               {
                   return left.uniqueId < right.uniqueId;

@@ -2,7 +2,11 @@
 #include "map_runtime_internal.h"
 #include "map_runtime_movement.h"
 
+#include "actor/script/script_actor_init_params.h"
+#include "actor/script/script_actors.h"
+#include "actor/system_actor_spawn.h"
 #include "log/log.h"
+#include "protocol/game/c2s/0x0003_chat.h"
 #include "protocol/game/s2c/0x00d9_play_bg_animation.h"
 
 #include <algorithm>
@@ -12,6 +16,155 @@
 
 namespace bahamut::map
 {
+
+void MapRuntimeMovement::ConfigureStrongholdGates()
+{
+    strongholdGates_.clear();
+    const auto catalog = runtime_.luaRuntime_ ? runtime_.luaRuntime_->GetApproachDoorCatalog() : nullptr;
+    if (!catalog)
+    {
+        return;
+    }
+    for (const auto& binding : catalog->guardedGates)
+    {
+        const auto& definitions = runtime_.forcedInstanceActorSpawn_;
+        const auto  actor       = std::ranges::find(definitions, binding.uniqueId, &ScriptActorSpawnDefinition::uniqueId);
+        if (actor == definitions.end())
+        {
+            continue; // Another map process owns this zone.
+        }
+        if (actor->spawnKind != kActorSpawnKindMapObjDoorServer || actor->actorClassId != 5900015 ||
+            !actor->mapObjectProperties || !actor->privateAreaName.empty())
+        {
+            ShowErrorFmt("stronghold gate {} must be a public DoorServer", binding.uniqueId);
+            continue;
+        }
+        PublicStrongholdGate gate{ actor->actorId, binding.openMessage, binding.closeMessage, binding.keepers, {}, false };
+        SetStrongholdGateOpen(gate, false, false);
+        const bool valid = std::ranges::all_of(binding.keepers, [&](std::uint32_t id)
+                                               {
+                                                   const auto keeper = runtime_.ambientMobDefinitions_.find(id);
+                                                   return keeper != runtime_.ambientMobDefinitions_.end() && keeper->second.spawn.zoneId == actor->zoneId &&
+                                                          keeper->second.privateAreaName.empty() && !keeper->second.contentInstanceId &&
+                                                          keeper->second.sharedSlotKey.empty() && keeper->second.respawnTimeSeconds > 0;
+                                               });
+        if (!valid)
+        {
+            ShowErrorFmt("stronghold gate {} has an unavailable or incompatible keeper; remains closed", binding.uniqueId);
+            continue;
+        }
+        strongholdGates_.push_back(std::move(gate));
+    }
+}
+
+void MapRuntimeMovement::SetStrongholdGateOpen(PublicStrongholdGate& gate, bool open, bool broadcast)
+{
+    auto& definitions = runtime_.forcedInstanceActorSpawn_;
+    auto  actor       = std::ranges::find(definitions, gate.actorId, &ScriptActorSpawnDefinition::actorId);
+    if (actor == definitions.end() || !actor->mapObjectProperties)
+    {
+        return;
+    }
+    const auto properties    = *actor->mapObjectProperties;
+    actor->encodedInitParams = BuildScriptActorInitParams(actor->classPath, actor->actorClassId, BuildDoorServerInitReturnParams(properties.layout, properties.instance, open));
+    gate.open                = open;
+    if (!broadcast)
+    {
+        return;
+    }
+    auto packet = protocol::map::BuildPlayBGAnimationPacket(actor->actorId, open ? "open" : "clos");
+    if (!packet)
+    {
+        return;
+    }
+    for (const auto sessionId : runtime_.sessions_.SessionIds())
+    {
+        const MapSession* session = runtime_.sessions_.GetSession(sessionId);
+        if (session && session->character && !session->character->currentContentInstanceId &&
+            session->character->currentPrivateArea.value_or("").empty() &&
+            std::ranges::find(session->streamedActorIds, actor->actorId) != session->streamedActorIds.end())
+        {
+            runtime_.AppendPendingSessionSends(sessionId, { *packet });
+            auto notice = runtime_.SendGameMessage(sessionId, kWorldMasterActorId, kWorldMasterActorId, open ? gate.openMessage : gate.closeMessage, protocol::map::kMessageTypeSystem);
+            if (notice.Succeeded())
+            {
+                runtime_.AppendPendingSessionSends(sessionId, std::move(notice.clientSends));
+            }
+        }
+    }
+}
+
+void MapRuntimeMovement::OnGatekeeperDefeated(std::uint32_t id)
+{
+    for (auto& gate : strongholdGates_)
+    {
+        if (gate.open || std::ranges::find(gate.keepers, id) == gate.keepers.end())
+        {
+            continue;
+        }
+        // Open on the last battle KO. A temporarily absent live guard, including
+        // a GM despawn, is not a kill; an already removed genuine corpse counts.
+        const bool cleared = std::ranges::all_of(gate.keepers, [&](std::uint32_t member)
+                                                 {
+                                                     const auto& definition = runtime_.ambientMobDefinitions_.at(member);
+                                                     const auto* guard      = runtime_.mobs_.Get(definition.spawn.actorId);
+                                                     return gate.defeated.contains(member) || (guard && guard->currentAIState == MobAIState::Dead);
+                                                 });
+        if (cleared)
+        {
+            SetStrongholdGateOpen(gate, true, true);
+        }
+        return;
+    }
+}
+
+bool MapRuntimeMovement::OnGatekeeperCorpseRemoved(std::uint32_t id, std::uint64_t generation, std::uint64_t nowMillis)
+{
+    for (auto& gate : strongholdGates_)
+    {
+        if (std::ranges::find(gate.keepers, id) == gate.keepers.end())
+        {
+            continue;
+        }
+        if (!gate.defeated.emplace(id, generation).second)
+        {
+            return true;
+        }
+        const auto& definition                                                                                         = runtime_.ambientMobDefinitions_.at(id);
+        runtime_.ambientMobRuntimeStates_[runtime_detail::AmbientMobLifecycleKey(definition)].automaticRespawnDisabled = true;
+        if (gate.defeated.size() == gate.keepers.size())
+        {
+            if (!gate.open)
+            {
+                SetStrongholdGateOpen(gate, true, true);
+            }
+            // Retail keeper groups do not start repopping while their partners still live.
+            for (auto [member, memberGeneration] : gate.defeated)
+            {
+                runtime_.ScheduleAmbientMobRespawn(runtime_.ambientMobDefinitions_.at(member), nowMillis, memberGeneration);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+void MapRuntimeMovement::OnGatekeeperSpawned(std::uint32_t id)
+{
+    for (auto& gate : strongholdGates_)
+    {
+        if (!gate.defeated.erase(id))
+        {
+            continue;
+        }
+        if (gate.open)
+        {
+            gate.defeated.clear();
+            SetStrongholdGateOpen(gate, false, true);
+        }
+        return;
+    }
+}
 
 void MapRuntimeMovement::InvalidateApproachDoors()
 {

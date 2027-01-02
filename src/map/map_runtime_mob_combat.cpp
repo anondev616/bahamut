@@ -1679,10 +1679,11 @@ MapMobTickResult MapRuntime::TickMobAtBody(
                         : ambientMobRuntimeStates_[AmbientMobLifecycleKey(*ambientDefinition)];
                 lifecycle.manualSpawnOverride     = false;
                 lifecycle.conditionDespawnPending = false;
-                ScheduleAmbientMobRespawn(
-                    *ambientDefinition,
-                    nowMillis,
-                    registrationGeneration);
+                if (ambientDefinition->contentInstanceId || !ambientDefinition->privateAreaName.empty() ||
+                    !Movement().OnGatekeeperCorpseRemoved(ambientDefinition->bnpcId, registrationGeneration, nowMillis))
+                {
+                    ScheduleAmbientMobRespawn(*ambientDefinition, nowMillis, registrationGeneration);
+                }
             }
             mobs_.Remove(mobActorId);
         }
@@ -3866,6 +3867,11 @@ MapMobDamageResult MapRuntime::DamageMob(
         }
         state.currentAIState = MobAIState::Dead;
         state.enmity.Reset();
+        const auto* keeper = FindAmbientMobDefinitionByActorId(mobActorId);
+        if (keeper && !keeper->contentInstanceId && keeper->privateAreaName.empty())
+        {
+            Movement().OnGatekeeperDefeated(keeper->bnpcId);
+        }
 
         // Clear peer enmity now so fighters do not remain engaged after a kill.
         for (const std::uint32_t otherId : mobs_.MobIds())
