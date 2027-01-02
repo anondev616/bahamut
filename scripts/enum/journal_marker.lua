@@ -183,6 +183,15 @@ bahamut.journalMarker =
         TELENT2 = 11026003, -- the report to Telent
     },
 
+    doubleDragoon =
+    {
+        ARMET = 11226305, -- 1.23b quest_marker row 11226305
+        BREECHES = 11226302, -- 1.23b quest_marker row 11226302
+        GAUNTLETS = 11226303, -- 1.23b quest_marker row 11226303
+        GREAVES = 11226304, -- 1.23b quest_marker row 11226304
+        MEETING = 11226301, -- 1.23b quest_marker row 11226301
+    },
+
     engineeringVictory =
     {
         BATTLE_ENTRY = 11150301, -- the battle objective in Eastern La Noscea (xivl-client-data:docs/quest-marker-rows.md row 11150301); CALIBRATION: phase binding

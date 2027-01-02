@@ -350,3 +350,18 @@ spawns:
     actor_state: 0
     animation_id: 0
     custom_display_name: null
+  - id: 3471
+    actor_class_id: 1200164
+    unique_id: 'Drg0j4_Greaves'
+    zone_id: 190
+    private_area_name: ''
+    private_area_level: 0
+    position_x: 680.000
+    position_y: 25.050
+    position_z: 460.000
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111324

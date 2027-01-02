@@ -108,7 +108,8 @@ std::vector<std::uint8_t> BuildDoorStandardInitReturnParams(
 
 std::vector<std::uint8_t> BuildDoorServerInitReturnParams(
     std::uint32_t layoutId,
-    std::uint32_t instanceId)
+    std::uint32_t instanceId,
+    bool          open)
 {
     std::vector<std::uint8_t> params;
     AppendLuaBoolean(params, false);
@@ -117,7 +118,7 @@ std::vector<std::uint8_t> BuildDoorServerInitReturnParams(
     AppendLuaInt32(params, 0);
     AppendLuaInt32(params, static_cast<std::int32_t>(layoutId));
     AppendLuaInt32(params, static_cast<std::int32_t>(instanceId));
-    AppendLuaBoolean(params, true);
+    AppendLuaBoolean(params, open);
     return params;
 }
 

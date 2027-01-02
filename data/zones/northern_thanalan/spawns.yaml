@@ -129,3 +129,18 @@ spawns:
     actor_state: 0
     animation_id: 0
     custom_display_name: null
+  - id: 3470
+    actor_class_id: 1200164
+    unique_id: 'Drg0j4_Armet'
+    zone_id: 173
+    private_area_name: ''
+    private_area_level: 0
+    position_x: -150.260
+    position_y: 281.845
+    position_z: -2489.610
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111324

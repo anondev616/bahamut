@@ -460,3 +460,18 @@ spawns:
       map_obj_layout: 116
       map_obj_instance: 1280
       opening_active_target: 0
+  - id: 3472
+    actor_class_id: 1200164
+    unique_id: 'Drg0j4_Gauntlets'
+    zone_id: 137
+    private_area_name: ''
+    private_area_level: 0
+    position_x: -3.000
+    position_y: -14.383
+    position_z: -3110.000
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111324

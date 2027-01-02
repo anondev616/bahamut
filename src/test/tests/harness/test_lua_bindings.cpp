@@ -460,8 +460,9 @@ void RegisterTestBindings(sol::state& lua, SettingsScopeManager& settingsScopes)
         "newPlayer",
         [](TestApplication& self, sol::object specObj)
         {
-            PlayerSpec spec;
-            bool       positionGiven = false;
+            PlayerSpec                              spec;
+            std::vector<bahamut::map::CharacterVar> persistedVars;
+            bool                                    positionGiven = false;
             if (specObj.is<std::uint32_t>())
             {
                 spec.sessionId = specObj.as<std::uint32_t>();
@@ -526,6 +527,20 @@ void RegisterTestBindings(sol::state& lua, SettingsScopeManager& settingsScopes)
                         spec.quests.push_back(questSpec);
                     }
                 }
+                // Fixture antecedents that must survive a real repository read.
+                // Unlike seedCharVar, these are inserted when TestChar is created.
+                if (auto persisted = t.get<sol::optional<sol::table>>("persistedVars"); persisted.has_value())
+                {
+                    for (const auto& [key, value] : *persisted)
+                    {
+                        const auto name = key.as<std::string>();
+                        if (name.empty())
+                        {
+                            throw std::runtime_error("persisted fixture variable name must not be empty");
+                        }
+                        persistedVars.push_back({ name, value.as<std::int32_t>(), 0U });
+                    }
+                }
                 sol::optional<sol::table> completed =
                     t.get<sol::optional<sol::table>>("completed");
                 if (completed.has_value())
@@ -576,7 +591,19 @@ void RegisterTestBindings(sol::state& lua, SettingsScopeManager& settingsScopes)
                 }
             }
             const std::uint32_t sessionId = spec.sessionId;
-            self.RegisterPlayer(spec);
+            auto                character = MakeTestCharacter(spec);
+            for (const auto& var : persistedVars)
+            {
+                if (std::any_of(character.vars.begin(), character.vars.end(), [&var](const auto& existing)
+                                {
+                                    return existing.name == var.name;
+                                }))
+                {
+                    throw std::runtime_error("duplicate persisted fixture variable: " + var.name);
+                }
+                character.vars.push_back(var);
+            }
+            self.RegisterCharacter(std::move(character));
             return std::make_unique<TestPlayer>(self, sessionId);
         },
         "registerMob",

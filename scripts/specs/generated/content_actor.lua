@@ -42,6 +42,8 @@
 ---@field playAction fun(commandId: integer, animationId: integer, textId?: integer, effectId?: integer) # Sends a CommandResultX01 whose one row targets the actor itself.
 -- Registration: src/map/lua/lua_player_bindings.cpp
 ---@field playAnimation fun(animationId: integer) # Plays an animation on the actor (0x00DA).
+-- Registration: src/map/lua/lua_content_bindings.cpp
+---@field playBgAnimation fun(animation: string, offsetSeconds?: integer, plainFirst?: boolean) # Plays a background scheduler. Owned map-object gates retain their open state for re-streaming and notify loaded participants of the same live instance.
 -- Registration: src/map/lua/lua_host_runtime.cpp
 ---@field positionX number
 -- Registration: src/map/lua/lua_host_runtime.cpp

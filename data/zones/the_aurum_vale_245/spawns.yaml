@@ -115,3 +115,18 @@ spawns:
     actor_state: 0
     animation_id: 0
     custom_display_name: null
+  - id: 3473
+    actor_class_id: 1200164
+    unique_id: 'Drg0j4_Breeches'
+    zone_id: 245
+    private_area_name: 'AurumVale'
+    private_area_level: 1
+    position_x: -678.000
+    position_y: 163.310
+    position_z: 1233.000
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111324

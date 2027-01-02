@@ -1,0 +1,84 @@
+templates:
+  vale_wasp:
+    id: 245900
+    pool: aurum_vale_wasp
+    attributes:
+      private_area_name: AurumVale
+      private_area_level: 0
+      spawn_type: 1
+      animation_id: 0
+      actor_state: 0
+      is_ambient: false
+      respawn_time: 0
+      allegiance: 0
+      despawn_on_condition_loss: true
+  vale_diremite:
+    id: 245904
+    pool: aurum_vale_diremite
+    attributes:
+      private_area_name: AurumVale
+      private_area_level: 0
+      spawn_type: 1
+      animation_id: 0
+      actor_state: 0
+      is_ambient: false
+      respawn_time: 0
+      allegiance: 0
+      despawn_on_condition_loss: true
+spawns:
+  245900:
+    template: vale_wasp
+    at: [-643.500, 172.345, 1426.500, 1.250]
+    level: [53, 53]
+    unique_id: Aurum_vale_wasp_1
+    roams: false
+    member: 100
+  245901:
+    template: vale_wasp
+    at: [-640.000, 171.799, 1428.000, 1.090]
+    level: [53, 53]
+    unique_id: Aurum_vale_wasp_2
+    roams: false
+    member: 101
+  245902:
+    template: vale_wasp
+    at: [-636.500, 171.700, 1431.000, -2.080]
+    level: [53, 53]
+    unique_id: Aurum_vale_wasp_3
+    roams: false
+    member: 102
+  245903:
+    template: vale_wasp
+    at: [-642.500, 172.873, 1438.500, -1.900]
+    level: [53, 53]
+    unique_id: Aurum_vale_wasp_4
+    roams: false
+    member: 103
+  245904:
+    template: vale_diremite
+    at: [-670.500, 179.004, 1369.500, -2.150]
+    level: [54, 54]
+    unique_id: Aurum_vale_diremite_1
+    roams: false
+    member: 104
+  245905:
+    template: vale_diremite
+    at: [-667.000, 178.756, 1368.000, 1.090]
+    level: [54, 54]
+    unique_id: Aurum_vale_diremite_2
+    roams: false
+    member: 105
+  245906:
+    template: vale_diremite
+    at: [-669.500, 178.281, 1367.000, 2.430]
+    level: [54, 54]
+    unique_id: Aurum_vale_diremite_3
+    roams: false
+    member: 106
+  245907:
+    template: vale_diremite
+    at: [-670.500, 178.658, 1368.500, 0.230]
+    level: [54, 54]
+    unique_id: Aurum_vale_diremite_4
+    roams: false
+    member: 107

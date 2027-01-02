@@ -478,3 +478,8 @@ markers:
 - {id: 11026207, quest_actor_name: Cnj306, name: INGRAM_RETURN, note: 'xivl-client-data:manifests/tables.json quest_marker.csv row 11026207; CALIBRATION: server phase binding'}
 - {id: 11026208, quest_actor_name: Cnj306, name: SOILEINE, note: 'xivl-client-data:manifests/tables.json quest_marker.csv row 11026208; CALIBRATION: server phase binding'}
 - {id: 11226201, quest_actor_name: Drg0j3, name: SPITFIRE, note: 1.23b quest_marker row 11226201}
+- {id: 11226301, quest_actor_name: Drg0j4, name: MEETING, note: 1.23b quest_marker row 11226301}
+- {id: 11226302, quest_actor_name: Drg0j4, name: BREECHES, note: 1.23b quest_marker row 11226302}
+- {id: 11226303, quest_actor_name: Drg0j4, name: GAUNTLETS, note: 1.23b quest_marker row 11226303}
+- {id: 11226304, quest_actor_name: Drg0j4, name: GREAVES, note: 1.23b quest_marker row 11226304}
+- {id: 11226305, quest_actor_name: Drg0j4, name: ARMET, note: 1.23b quest_marker row 11226305}

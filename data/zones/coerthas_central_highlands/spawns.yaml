@@ -421,3 +421,18 @@ spawns:
     actor_state: 0
     animation_id: 0
     custom_display_name: null
+  - id: 3469
+    actor_class_id: 1090008
+    unique_id: 'Drg0j4_Meeting'
+    zone_id: 143
+    private_area_name: ''
+    private_area_level: 0
+    position_x: 159.230
+    position_y: 237.000
+    position_z: 477.870
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111324

@@ -771,4 +771,5 @@ bahamut.enpcClass =
     DOZOL_MELOC                         = 1060037,
     DA_ZA                               = 1060038,
     ERIK                                = 1060033,
+    DRACHEN_CHEST                       = 1200164,
 }

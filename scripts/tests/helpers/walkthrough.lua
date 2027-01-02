@@ -131,6 +131,7 @@ function bahamut.test.walkthrough.start(opts)
             level = opts.level,
             quests = opts.quests or {},
             completed = opts.completed,
+            persistedVars = opts.persistedVars,
             privateArea = opts.privateArea,
             privateAreaType = opts.privateAreaType,
             gmLevel = opts.gmLevel,

@@ -5,6 +5,7 @@
 #include "actor/script/script_actor_init_params.h"
 #include "actor/script/script_actor_lookup.h"
 #include "actor/script/script_actor_spawn.h"
+#include "actor/script/script_actors.h"
 #include "content/content_state.h"
 #include "data/enums/bnpc_class.h"
 #include "director/mob_spawn_points.h"
@@ -1364,9 +1365,27 @@ Man200NamingContentActorSpawnMetadata()
         1);
 }
 
+[[nodiscard]] std::span<const ContentActorSpawnMetadata> AurumValeContentActorSpawnMetadata()
+{
+    // Original map-object layout 214, Golden Pools southern barrier 1479.
+    static const std::array<ContentActorSpawnMetadata, 2> metadata = []
+    {
+        std::array<ContentActorSpawnMetadata, 2> value{};
+        value[0]                     = { 5900016, "/Chara/Npc/MapObj/DoorServer", 0, 1 };
+        value[0].mapObjectProperties = ScriptActorMapObjectProperties{ 214, 1479 };
+        value[1]                     = { 1290003, "/Chara/Npc/Object/ContentPrivateAreaRange", 0, 1, 10999, { 2, 1049601, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1024 }, 0, ContentActorSpawnInitKind::BattleNpc, ContentActorSpawnEventConditionKind::PushTrigger, 2.5F };
+        return value;
+    }();
+    return metadata;
+}
+
 [[nodiscard]] std::span<const ContentActorSpawnMetadata>
 StarterContentSpawnMetadataSpan(const MapContentAreaState& contentArea)
 {
+    if (contentArea.parentZoneId == 245 && contentArea.areaName == "AurumVale")
+    {
+        return AurumValeContentActorSpawnMetadata();
+    }
     if (contentArea.parentZoneId == kGridaniaStarterContentSpawnZoneId && contentArea.areaName == kGridaniaStarterContentSpawnName)
     {
         return GridaniaStarterContentActorSpawnMetadata();
@@ -1768,14 +1787,16 @@ MakeContentActorSpawnDefinition(
         definition.propertyFlags = *actor.targetable ? (definition.propertyFlags | 1U)
                                                      : (definition.propertyFlags & ~1U);
     }
-    definition.uniqueId         = actor.uniqueId;
-    definition.zoneId           = contentArea.parentZoneId;
-    definition.zoneName         = zone.zoneName;
-    definition.isPrivateArea    = true;
-    definition.privateAreaLevel = contentArea.privateAreaType;
-    definition.classPath        = BuildScriptActorClientClassPath(source.ClassPath());
-    definition.className        = BuildScriptActorClassName(definition.classPath);
-    definition.position         = actor.position;
+    definition.uniqueId          = actor.uniqueId;
+    definition.zoneId            = contentArea.parentZoneId;
+    definition.zoneName          = zone.zoneName;
+    definition.isPrivateArea     = true;
+    definition.privateAreaLevel  = contentArea.privateAreaType;
+    definition.privateAreaName   = contentArea.areaName;
+    definition.contentInstanceId = ContentScopeIdOf(contentArea);
+    definition.classPath         = BuildScriptActorClientClassPath(source.ClassPath());
+    definition.className         = BuildScriptActorClassName(definition.classPath);
+    definition.position          = actor.position;
     if (actor.movementSpeed.has_value())
     {
         definition.movementSpeed = static_cast<float>(*actor.movementSpeed);
@@ -1828,10 +1849,17 @@ MakeContentActorSpawnDefinition(
             active = actor.isHostile && spawnPoint->isHostile && spawnPoint->detectionRange != 0U;
         }
     }
-    const std::vector<std::uint8_t> initReturnParams = BuildContentSpawnInitReturnParams(
+    std::vector<std::uint8_t> initReturnParams = BuildContentSpawnInitReturnParams(
         source.InitKind(),
         definition.partsExistsMask != 0U ? definition.partsExistsMask : PartMaskBit(MobPart::Body),
         active);
+    if (source.curated != nullptr && source.curated->mapObjectProperties)
+    {
+        definition.mapObjectProperties = source.curated->mapObjectProperties;
+        definition.spawnKind           = kActorSpawnKindMapObjDoorServer;
+        initReturnParams               = BuildDoorServerInitReturnParams(
+            definition.mapObjectProperties->layout, definition.mapObjectProperties->instance, actor.mapObjectOpen);
+    }
     definition.encodedInitParams = BuildScriptActorInitParams(
         definition.classPath,
         definition.actorClassId,
