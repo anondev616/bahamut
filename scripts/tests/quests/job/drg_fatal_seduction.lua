@@ -88,6 +88,9 @@ describe('Fatal Seduction', function()
     end)
 
     it('learns the command once and sends only EXP to native settlement', function()
+        local commands = quest.rewards['command:learned'].commands
+        assert(quest.settlement == 'native' and #commands == 1 and commands[1] == 27277)
+        assert(quest.rewards['completion:event'].commands == nil)
         local valid = true
         local settlements, learns, learned = 0, 0, {}
         local options = {}
@@ -175,7 +178,8 @@ describe('Fatal Seduction', function()
         p:trigger(alberic, 'talkDefault', 'talk'):expectSucceeded():expectDelegatedEvent('processEventALBERICStart')
         p:advanceEvent(1):expectSucceeded()
         p:assertHasQuest(questId):assertPhase(questId, 0)
-        assert(quest.rewards['command:learned'].commands[1] == 27277)
+        local commands = quest.rewards['command:learned'].commands
+        assert(#commands == 1 and commands[1] == 27277)
         assert(quest.rewards['completion:event'].exp == 5340)
         p:trigger(alberic, 'talkDefault', 'talk'):expectSucceeded():expectDelegatedEvent('processEvent000_ALBERICS')
         p:advanceEvent():expectSucceeded()
