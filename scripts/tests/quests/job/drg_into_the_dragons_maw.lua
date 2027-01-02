@@ -85,7 +85,8 @@ describe("Into the Dragon's Maw", function()
         local reward = quest.rewards['completion:event']
         assert(quest.settlement == 'native' and reward.commands == nil)
         assert(#reward.items == 1 and reward.items[1].itemId == 8032704 and reward.items[1].quantity == 1)
-        assert(quest.rewards['command:learned'].commands[1] == 27268)
+        local commands = quest.rewards['command:learned'].commands
+        assert(#commands == 1 and commands[1] == 27268)
         assert(quest.canCompleteQuest() == false)
         local area = quest.contentAreas.duel
         assert(area.content == contentName and area.actor == 'Drg0j601' and area.contentZoneId == zone)
