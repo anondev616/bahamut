@@ -514,6 +514,38 @@ TEST_CASE("Production ambient mob rows carry visible actor class flags and pinne
     }
 }
 
+TEST_CASE("Into the Dragon's Maw has two targetable private duty enemies", "[map][database][data][mobs]")
+{
+    using namespace bahamut::map;
+    const auto items = QueryItems{}.GetItems();
+    REQUIRE(items.Succeeded());
+    const auto population = data::LoadMobPopulation(items.entries);
+    const auto scripted   = QueryMobSpawnPoints{ population }.GetMobSpawnPoints({});
+    REQUIRE(scripted.Succeeded());
+    const MobSpawnPoints points(scripted.spawnPoints);
+    const auto*          estinien = points.Find(143U, "SimpleContentDrg0j601", 143920U);
+    const auto*          greywine = points.Find(143U, "SimpleContentDrg0j601", 143921U);
+    REQUIRE(estinien != nullptr);
+    REQUIRE(greywine != nullptr);
+
+    CHECK(estinien->actorClassId == 2289038U);
+    CHECK(estinien->displayNameId == 3280320U);
+    CHECK(estinien->classPath == "/Chara/Npc/Monster/Fighter/FighterEnemyDragoonQuestDrg0J6");
+    CHECK(ContentBattleNpcMemberNumber(*estinien) == 110U);
+    CHECK(estinien->hp == 24000U);
+    CHECK(greywine->actorClassId == 2202208U);
+    CHECK(greywine->displayNameId == 3202209U);
+    CHECK(ContentBattleNpcMemberNumber(*greywine) == 111U);
+    CHECK(greywine->hp == 18000U);
+    for (const auto* enemy : { estinien, greywine })
+    {
+        CHECK(enemy->level == 50U);
+        CHECK(enemy->maxLevel == 50U);
+        CHECK(enemy->isHostile);
+        CHECK((enemy->propertyFlags & 1U) != 0U);
+    }
+}
+
 TEST_CASE("production mob templates pin native kill EXP exceptions", "[map][data][experience][mobs]")
 {
     // The four caravan routes each author an escort and an attacker with no_exp.

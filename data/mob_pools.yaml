@@ -22332,6 +22332,42 @@ pools:
     is_notorious: false
     detection_type: 4
     detection_range: 15
+  drg0j6_estinien:
+    id: 32124958
+    actor_class_id: 2289038
+    current_job: 8
+    combat_skill: 1
+    combat_delay: 4200
+    combat_dmg_mult: 1
+    aggro_type: 0
+    immunity: 0
+    link_type: 0
+    spell_list_id: 0
+    skill_list_id: 0
+    client_class_path: /Chara/Npc/Monster/Fighter/FighterEnemyDragoonQuestDrg0J6
+    is_hostile: true
+    is_notorious: false
+    detection_type: 4
+    detection_range: 15
+
+  drg0j6_greywine:
+    id: 32124959
+    actor_class_id: 2202208
+    current_job: 8
+    combat_skill: 1
+    combat_delay: 4200
+    combat_dmg_mult: 1
+    aggro_type: 0
+    immunity: 0
+    link_type: 0
+    spell_list_id: 0
+    skill_list_id: 5020
+    client_class_path: /Chara/Npc/Monster/Scalelizard/ScalelizardFireStandard
+    is_hostile: true
+    is_notorious: false
+    detection_type: 4
+    detection_range: 15
+
   # CALIBRATION: every combat value, on the firestarter_imp_1298 pool.
   mnk0j1_runagate_imp:
     id: 32124960

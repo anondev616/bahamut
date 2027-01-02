@@ -119,6 +119,14 @@ describe('quest journal replies', function()
         assert(reply[4] == nil)
     end)
 
+    it('returns the original Into the Dragon\'s Maw duty and report markers', function()
+        local path = 'scripts/quests/job/drg/06_Into_the_Dragons_Maw.lua'
+        expectReply(request(path, 0, {}, 1), { 'requestedData', 'qtmap', 111326, 11226502 })
+        expectReply(request(path, 2, {}, 1), { 'requestedData', 'qtmap', 111326, 11226503 })
+        local reply = request(path, 3, {}, 1)
+        assert(reply.count == 4 and reply[3] == 111326 and reply[4] == nil)
+    end)
+
     it('sends the empty campaign values as separate numbers', function()
         for questId, name in pairs({ [111805] = '05_Burning_Man', [111806] = '06_Know_Your_Enemy' }) do
             expectReply(request('scripts/quests/grand_company/immortal_flames/' .. name .. '.lua', 0, {}),

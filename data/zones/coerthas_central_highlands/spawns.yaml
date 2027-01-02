@@ -421,3 +421,19 @@ spawns:
     actor_state: 0
     animation_id: 0
     custom_display_name: null
+  # Entry uses client quest marker 11226502 and the local ground surface.
+  - id: 3474
+    actor_class_id: 1090008
+    unique_id: 'Drg0j6_Battle_Entry'
+    zone_id: 143
+    private_area_name: ''
+    private_area_level: 0
+    position_x: 604.100
+    position_y: 219.390
+    position_z: 561.960
+    rotation: 0.000
+    actor_state: 0
+    animation_id: 0
+    custom_display_name: null
+    quest_gate:
+      quest_id: 111326

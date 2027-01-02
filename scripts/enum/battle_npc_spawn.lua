@@ -821,4 +821,10 @@ bahamut.battleNpcSpawn =
         SUPARNA_1                    = 239040,
         CHIRADA_1                    = 239041,
     },
+
+    COERTHAS_CENTRAL_HIGHLANDS =
+    {
+        ESTINIEN                     = 143920,
+        GREYWINE                     = 143921,
+    },
 }

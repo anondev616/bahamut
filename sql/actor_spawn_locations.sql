@@ -2462,3 +2462,4 @@ INSERT INTO `actor_spawn_locations` VALUES (3465, 1500251, 'Monh_Mujuuk', 170, '
 INSERT INTO `actor_spawn_locations` VALUES (3466, 1500240, 'Daimbert', 128, '', 0, 15.180, 45.870, -38.200, 1.390, 0, 0, NULL);
 INSERT INTO `actor_spawn_locations` VALUES (3467, 1500253, 'Jeantremont', 129, '', 0, -1793.600, 62.430, -955.200, -1.500, 0, 0, NULL);
 INSERT INTO `actor_spawn_locations` VALUES (3468, 1500263, 'Baynard', 171, '', 0, 1355.610, 255.530, -228.560, 2.026, 0, 0, NULL);
+INSERT INTO `actor_spawn_locations` VALUES (3474, 1090008, 'Drg0j6_Battle_Entry', 143, '', 0, 604.100, 219.390, 561.960, 0.000, 0, 0, NULL);

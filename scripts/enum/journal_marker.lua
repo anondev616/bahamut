@@ -320,6 +320,12 @@ bahamut.journalMarker =
         SPRIGGAN_AREA = 11120002, -- SEQ_000: sabletooth spriggan hunting grounds
     },
 
+    intoTheDragonsMaw =
+    {
+        ALBERIC_REPORT = 11226503, -- 1.23b quest_marker row 11226503
+        DUTY_ENTRY = 11226502, -- 1.23b quest_marker row 11226502
+    },
+
     itKillsWithFireLimsaLominsa =
     {
         AUBREY = 11181012, -- SEQ_007: Flame Lieutenant Aubrey (Immortal Flames turn-in)
