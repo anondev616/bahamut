@@ -34,12 +34,21 @@ struct ApproachDoorEntry
     std::optional<ApproachDoorCentre> centre;
 };
 
+struct GuardedGateBinding
+{
+    std::string                uniqueId;
+    std::vector<std::uint32_t> keepers;
+    std::uint16_t              openMessage  = 0;
+    std::uint16_t              closeMessage = 0;
+};
+
 // Startup projection of scripts/data/approach_doors.lua.
 struct ApproachDoorCatalog
 {
-    std::int64_t                   scanIntervalMillis = 0;
-    std::int64_t                   settleMillis       = 0;
-    std::vector<ApproachDoorEntry> doors;
+    std::int64_t                    scanIntervalMillis = 0;
+    std::int64_t                    settleMillis       = 0;
+    std::vector<ApproachDoorEntry>  doors;
+    std::vector<GuardedGateBinding> guardedGates{};
 
     [[nodiscard]] bool Valid() const;
 };

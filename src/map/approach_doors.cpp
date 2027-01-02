@@ -32,6 +32,21 @@ bool ApproachDoorCatalog::Valid() const
             return false;
         }
     }
+    std::unordered_set<std::uint32_t> keepers;
+    for (const auto& gate : guardedGates)
+    {
+        if (gate.uniqueId.empty() || !ids.insert(gate.uniqueId).second || gate.keepers.empty() || !gate.openMessage || !gate.closeMessage)
+        {
+            return false;
+        }
+        for (auto id : gate.keepers)
+        {
+            if (!id || !keepers.insert(id).second)
+            {
+                return false;
+            }
+        }
+    }
     return true;
 }
 

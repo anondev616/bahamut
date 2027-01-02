@@ -530,7 +530,7 @@ spawns:
     unique_id: Map_f0e47b6dd9bb3d003a072d8b
     slot_key: ''
     link_group: ''
-    roams: true
+    roams: false
   137153:
     template: ughamaro_gurneyman_39344
     at: [15.105, 28.924, -2830.050, 0.000]
@@ -563,14 +563,14 @@ spawns:
     roams: true
   137156:
     template: ughamaro_gurneyman_39344
-    at: [76.329, -12.642, -2959.830, 0.000]
+    at: [77.000, -11.954, -2941.000, 0.000]
     level:
     - 52
     - 57
     unique_id: Map_11ec7d5e12094d5ff5591bf1
     slot_key: ''
     link_group: ''
-    roams: true
+    roams: false
   137157:
     template: ughamaro_gurneyman_39344
     at: [48.312, 33.889, -2833.220, 0.000]
@@ -1282,15 +1282,15 @@ spawns:
     link_group: ''
     roams: true
   137228:
-    template: ughamaro_gateman_39343
+    template: ughamaro_gurneyman_39344
     at: [25.614, -11.827, -3059.710, 0.000]
     level:
-    - 56
+    - 52
     - 57
     unique_id: Map_e5be525fbbe297d5cd855fbb
     slot_key: ''
     link_group: ''
-    roams: true
+    roams: false
   137229:
     template: ughamaro_junkman_39345
     at: [173.206, -10.794, -2952.300, 0.000]

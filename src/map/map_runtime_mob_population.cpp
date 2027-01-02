@@ -4,6 +4,7 @@
 #include "battle/body_radius.h"
 #include "data/enums/mob_modifier.h"
 #include "map_runtime_internal.h"
+#include "map_runtime_movement.h"
 #include "mob/monster_speeds.h"
 #include "protocol/game/s2c/0x00cb_remove_actor.h"
 #include "protocol/sub_packet.h"
@@ -317,6 +318,10 @@ bool MapRuntime::SpawnAmbientMobDefinition(
     mob.detectionRangeYalms  = definition.detectionRangeYalms;
     mob.engageContentGroupId = definition.engageContentGroupId;
     mob.currentAIState       = MobAIState::Idle;
+    if (!definition.contentInstanceId && definition.privateAreaName.empty())
+    {
+        Movement().OnGatekeeperSpawned(definition.bnpcId);
+    }
     ApplyMobSpawnModifiers(mob, definition.modifiers);
     mob.claim.reset();
     ReleaseMonsterGroupMember(mob.actorId, nullptr);
@@ -935,6 +940,7 @@ void MapRuntime::SetAmbientMobSpawns(std::vector<AmbientMobSpawn> spawns)
         ambientMobBnpcIdsByActorId_.emplace(definition.spawn.actorId, bnpcId);
     }
 
+    Movement().ConfigureStrongholdGates();
     ReconcileAmbientMobSpawns(nowMillis);
 }
 
