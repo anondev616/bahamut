@@ -39,7 +39,6 @@ describe('Drachen armor eligibility', function()
     it('requires Unfading Scars and Dragoon 45 for the armor hunt', function()
         checkOffer('scripts/quests/job/drg/04_Double_Dragoon.lua', 111323, 45)
     end)
-
 end)
 
 local highlands = bahamut.zone.COERTHAS_CENTRAL_HIGHLANDS
