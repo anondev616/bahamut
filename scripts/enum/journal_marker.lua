@@ -207,6 +207,11 @@ bahamut.journalMarker =
         TATARU = 11001303, -- SEQ_020/027 in the Waking Sands: Tataru
     },
 
+    fatalSeduction =
+    {
+        STOLLENWURM = 11226401, -- 1.23b quest_marker row 11226401
+    },
+
     fillingTheQuiver =
     {
         KEELTY = 11016001, -- Keelty's briefing in Gridania

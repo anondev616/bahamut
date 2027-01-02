@@ -119,6 +119,18 @@ describe('quest journal replies', function()
         assert(reply[4] == nil)
     end)
 
+    it('returns the original Fatal Seduction marker while the hunt is active', function()
+        expectReply(request('scripts/quests/job/drg/05_Fatal_Seduction.lua', 0, {}, 1),
+            { 'requestedData', 'qtmap', 111325, 11226401 })
+    end)
+
+    it('omits the Fatal Seduction marker once the hunt is finished', function()
+        local reply = request('scripts/quests/job/drg/05_Fatal_Seduction.lua', 1, {}, 1)
+        assert(reply.count == 4)
+        assert(reply[1] == 'requestedData' and reply[2] == 'qtmap' and reply[3] == 111325)
+        assert(reply[4] == nil)
+    end)
+
     it('sends the empty campaign values as separate numbers', function()
         for questId, name in pairs({ [111805] = '05_Burning_Man', [111806] = '06_Know_Your_Enemy' }) do
             expectReply(request('scripts/quests/grand_company/immortal_flames/' .. name .. '.lua', 0, {}),

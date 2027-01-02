@@ -45,6 +45,7 @@ bahamut.bnpcClass =
     DODO                          = 2102001,
     STUFFED_DODO                  = 2102009,
     IRON_COBLYN                   = 2102105,
+    STOLLENWURM                   = 2102219,
     ALDGOAT_NANNY                 = 2102305,
     RAVENOUS_NANNYGOAT            = 2102307,
     HEADRIP_OGRE                  = 2102504,

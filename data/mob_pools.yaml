@@ -22332,6 +22332,27 @@ pools:
     is_notorious: false
     detection_type: 4
     detection_range: 15
+  # Stollenwurm uses the existing drake combat profile pending encounter captures.
+  stollenwurm:
+    id: 32124957
+    actor_class_id: 2102219
+    current_job: 8
+    combat_skill: 1
+    combat_delay: 4200
+    combat_dmg_mult: 1
+    aggro_type: 0
+    immunity: 0
+    link_type: 0
+    spell_list_id: 0
+    skill_list_id: 5020
+    client_class_path: /Chara/Npc/Monster/Scalelizard/ScalelizardThunderQuestDrg0j6
+    hp_override: 14000
+    attack_override: 40
+    is_hostile: true
+    is_notorious: true
+    detection_type: 1
+    detection_range: 10
+
   # CALIBRATION: every combat value, on the firestarter_imp_1298 pool.
   mnk0j1_runagate_imp:
     id: 32124960
