@@ -1539,6 +1539,7 @@ TEST_CASE("Coliseum pinned loss completes through the real content script", "[ma
     contentArea.contentScript   = "Man0u101";
     contentArea.areaName        = "SimpleContentMan0u101";
     contentArea.directorPath    = "Quest/QuestDirectorMan0u101";
+
     session->zoneInComplete                      = true;
     session->character->currentContentInstanceId = bahamut::map::ContentScopeIdOf(contentArea);
     session->contentAreas.push_back(std::move(contentArea));
@@ -1679,6 +1680,7 @@ TEST_CASE("Deck duel survivor completes through the real content script", "[map]
     contentArea.contentScript   = "Man2l001";
     contentArea.areaName        = "SimpleContentMan2l001";
     contentArea.directorPath    = "Quest/QuestDirectorMan2l001";
+
     session->zoneInComplete                      = true;
     session->character->currentContentInstanceId = bahamut::map::ContentScopeIdOf(contentArea);
     session->contentAreas.push_back(std::move(contentArea));
