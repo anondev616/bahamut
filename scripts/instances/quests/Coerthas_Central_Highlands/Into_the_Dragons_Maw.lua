@@ -2,7 +2,7 @@
 local simpleQuestDuty = require('globals/simple_quest_duty')
 local targets = bahamut.battleNpcSpawn.COERTHAS_CENTRAL_HIGHLANDS
 
-return simpleQuestDuty(
+local content = simpleQuestDuty(
     {
         name = 'SimpleContentDrg0j601',
         questId = bahamut.quest.job.dragoon.INTO_THE_DRAGONS_MAW,
@@ -13,3 +13,5 @@ return simpleQuestDuty(
         eject = { x = 596, y = 219.39, z = 562, rot = 1.57 },
         targets = { targets.ESTINIEN, targets.GREYWINE },
     })
+
+return content
