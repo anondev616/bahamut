@@ -2,6 +2,7 @@
 
 #include "actor/character_persistence.h"
 #include "battle/battle_entity.h"
+#include "content/content_actor_spawn.h"
 #include "hash/murmur2.h"
 #include "map_runtime_internal.h"
 #include "mob/hp_per_mille.h"
@@ -455,7 +456,7 @@ EventRuntimeResult MapRuntime::PlayBGAnimation(
     {
         std::optional<protocol::SubPacket> packet =
             protocol::map::BuildPlayBGAnimationPacket(actorId, animationName);
-        if (!AppendEventPacket(result, std::move(packet)) || !offsetSeconds.has_value())
+        if (!AppendEventPacket(result, std::move(packet)))
         {
             return result;
         }
@@ -467,13 +468,55 @@ EventRuntimeResult MapRuntime::PlayBGAnimation(
     // The client scheduler call takes the clip name and its scheduler offset in seconds.
     namespace support = protocol::game::support;
     std::vector<std::uint8_t> params;
-    support::AppendLuaString(params, animationName);
-    support::AppendLuaInt32(params, static_cast<std::int32_t>(std::min<std::uint32_t>(*offsetSeconds, 3600U)));
-    support::AppendLuaEnd(params);
-    AppendEventPacket(
-        result,
-        protocol::map::BuildRunEventFunctionPacket(
-            session->character->id, actorId, "noticeEvent", 5, "_runBgSchedulerFromMidstream", params));
+    if (offsetSeconds)
+    {
+        support::AppendLuaString(params, animationName);
+        support::AppendLuaInt32(params, static_cast<std::int32_t>(std::min<std::uint32_t>(*offsetSeconds, 3600U)));
+        support::AppendLuaEnd(params);
+        AppendEventPacket(
+            result,
+            protocol::map::BuildRunEventFunctionPacket(
+                session->character->id, actorId, "noticeEvent", 5, "_runBgSchedulerFromMidstream", params));
+    }
+
+    auto*       actor    = FindContentActor(*session, actorId);
+    auto*       area     = actor != nullptr ? FindContentArea(*session, actor->contentAreaId) : nullptr;
+    const auto* metadata = area != nullptr ? runtime_detail::FindContentActorSpawnMetadata(*area, *actor) : nullptr;
+    if (metadata != nullptr && metadata->mapObjectProperties && !area->isFinished &&
+        area->ownerSessionId == sessionId && result.Succeeded() &&
+        ((actor->actorClassId == 5900016 && animationName == "hide") ||
+         (actor->actorClassId == 5900015 && animationName == "open")))
+    {
+        actor->mapObjectOpen = true;
+        // Loading/re-streaming participants receive the same state in DoorServer's init tail.
+        for (const auto& participant : area->participants)
+        {
+            auto* recipient = sessions_.GetSession(participant.sessionId);
+            if (participant.sessionId == sessionId || recipient == nullptr || !recipient->character ||
+                recipient->registrationGeneration != participant.registrationGeneration ||
+                !recipient->contentParticipation || recipient->contentParticipation->ownerSessionId != sessionId ||
+                recipient->contentParticipation->ownerRegistrationGeneration != session->registrationGeneration ||
+                recipient->contentParticipation->contentAreaId != area->contentAreaId ||
+                recipient->contentParticipation->areaRegistrationGeneration != area->registrationGeneration ||
+                !recipient->zoneInComplete || recipient->character->currentContentInstanceId != ContentInstanceIdOf(*area) ||
+                std::find(recipient->streamedActorIds.begin(), recipient->streamedActorIds.end(), actorId) == recipient->streamedActorIds.end())
+            {
+                continue;
+            }
+            auto sends = result.clientSends;
+            if (offsetSeconds)
+            {
+                auto scheduler = protocol::map::BuildRunEventFunctionPacket(
+                    recipient->character->id, actorId, "noticeEvent", 5, "_runBgSchedulerFromMidstream", params);
+                if (!scheduler)
+                {
+                    continue;
+                }
+                sends.back() = std::move(*scheduler);
+            }
+            AppendPendingSessionSends(participant.sessionId, std::move(sends));
+        }
+    }
     return result;
 }
 

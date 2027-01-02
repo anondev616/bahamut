@@ -776,6 +776,7 @@ values:
   DOZOL_MELOC: 1060037
   DA_ZA: 1060038
   ERIK: 1060033
+  DRACHEN_CHEST: 1200164
 
 comments:
   WARD_EXIT_TRIGGER: "Quest uniqueId: Man0u1_Seq105_Trig."

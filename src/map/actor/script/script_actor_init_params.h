@@ -16,7 +16,8 @@ namespace bahamut::map
 // DoorServer value 7 gates the client's midstream open animation.
 [[nodiscard]] std::vector<std::uint8_t> BuildDoorServerInitReturnParams(
     std::uint32_t layoutId,
-    std::uint32_t instanceId);
+    std::uint32_t instanceId,
+    bool          open = true);
 
 // partsMask is a server part mask (see mob_parts.h), emitted as partsExists[1..8].
 // active selects the client's aggressive nameplate icon through the aggro slot.

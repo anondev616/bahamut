@@ -34,6 +34,14 @@ if(Python3_Interpreter_FOUND)
     )
 
     add_test(
+        NAME dragoon_armor_spawn
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/dragoon_armor_spawn_tests.py
+    )
+    set_tests_properties(dragoon_armor_spawn PROPERTIES
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+    )
+
+    add_test(
         NAME shop_catalog
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/shop_catalog_tests.py
     )

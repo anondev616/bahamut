@@ -85,6 +85,7 @@ ArmResult ResolveEntityScope::ResolveGeneratedContent() const
     {
         fields.emplace("actorId", static_cast<double>(key.actorId));
         method("changeState");
+        method("playBgAnimation");
         method("setMod");
         method("setMobMod");
         method("moveTo");
@@ -146,7 +147,7 @@ ArmResult ResolveEntityScope::ResolveContentActor() const
                                               { "hasEnmityForTarget", LuaHandleValue::Method(AppendMethodPath("enmityContainer", "hasEnmityForTarget")) },
                                           }));
         fields.emplace("statusEffects", LuaHandleValue::Reference(LuaHandleKey::Entity({ actor->actorId }), { "statusEffects" }));
-        for (std::string_view name : { "getID", "getName", "getActorClassId", "getPos", "getHP", "getMaxHP", "isAlive", "isDead", "isEngaged", "setHP", "moveTo", "addBaseEnmity", "setMod", "setMobMod", "engage", "changeState", "clearEnmity", "removeEnmity", "setAttackable", "setSubStatMode", "setSubStatGuard", "setChant", "addAutoAttack", "clearAutoAttacks", "playAction", "playAnimation", "warp", "setTargetable", "refreshMapMarker", "setQuestGraphic", "useSkillAt", "addStatusEffect" })
+        for (std::string_view name : { "getID", "getName", "getActorClassId", "getPos", "getHP", "getMaxHP", "isAlive", "isDead", "isEngaged", "setHP", "moveTo", "addBaseEnmity", "setMod", "setMobMod", "engage", "changeState", "clearEnmity", "removeEnmity", "setAttackable", "setSubStatMode", "setSubStatGuard", "setChant", "addAutoAttack", "clearAutoAttacks", "playAction", "playAnimation", "playBgAnimation", "warp", "setTargetable", "refreshMapMarker", "setQuestGraphic", "useSkillAt", "addStatusEffect" })
         {
             method(name);
         }
@@ -292,7 +293,8 @@ ArmResult CallEntityScope::CallGeneratedContentAreaArms() const
                                           protocol::map::kSetActorStateDead ||
                                       session.character->actorState ==
                                           protocol::map::kSetActorStateDead2;
-                    if (!dead)
+                    if (!dead && session.zoneInComplete &&
+                        session.character->currentContentInstanceId == ContentScopeIdOf(*contentArea))
                     {
                         members.push_back(LuaHandleValue::Reference(
                             LuaHandleKey::Entity({ session.character->id }),
@@ -304,11 +306,13 @@ ArmResult CallEntityScope::CallGeneratedContentAreaArms() const
                         const MapSession* member = impl_->context.sessions != nullptr
                                                        ? impl_->context.sessions->GetSession(participant.sessionId)
                                                        : nullptr;
-                        if (member == nullptr || !member->character.has_value() ||
+                        if (member == nullptr || !member->character.has_value() || !member->zoneInComplete ||
                             member->registrationGeneration != participant.registrationGeneration ||
                             !member->contentParticipation.has_value() ||
                             member->contentParticipation->ownerSessionId != session.sessionId ||
+                            member->contentParticipation->ownerRegistrationGeneration != session.registrationGeneration ||
                             member->contentParticipation->contentAreaId != contentArea->contentAreaId ||
+                            member->contentParticipation->areaRegistrationGeneration != contentArea->registrationGeneration ||
                             member->character->currentContentInstanceId != ContentScopeIdOf(*contentArea) ||
                             member->character->actorState == protocol::map::kSetActorStateDead ||
                             member->character->actorState == protocol::map::kSetActorStateDead2)

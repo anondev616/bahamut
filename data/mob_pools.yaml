@@ -22567,3 +22567,43 @@ pools:
     is_notorious: false
     detection_type: 1
     detection_range: 15
+
+  # Aurum first hallway: 1.23b actor/display IDs, 2012 footage levels,
+  # reference current era roster placement/tuning (see AURUM_VALE_ADMISSION.md).
+  aurum_vale_wasp:
+    id: 32125001
+    actor_class_id: 2305401
+    current_job: 0
+    combat_skill: 1
+    combat_delay: 4200
+    combat_dmg_mult: 1
+    aggro_type: 1
+    immunity: 0
+    link_type: 0
+    spell_list_id: 0
+    skill_list_id: 5036
+    client_class_path: /Chara/Npc/Monster/Jellyfish/JellyfishStandard
+    hp_override: 3784
+    is_hostile: true
+    is_notorious: false
+    detection_type: 1
+    detection_range: 15
+  aurum_vale_diremite:
+    id: 32125002
+    actor_class_id: 2301110
+    mob_race_id: 1037
+    current_job: 0
+    combat_skill: 1
+    combat_delay: 4200
+    combat_dmg_mult: 1
+    aggro_type: 1
+    immunity: 0
+    link_type: 0
+    spell_list_id: 0
+    skill_list_id: 5018
+    client_class_path: /Chara/Npc/Monster/Spider/SpiderMaleStandard
+    hp_override: 4003
+    is_hostile: true
+    is_notorious: false
+    detection_type: 4
+    detection_range: 15

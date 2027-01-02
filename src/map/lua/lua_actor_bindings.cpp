@@ -601,9 +601,13 @@ ArmResult CallEntityScope::CallWorldPlayerArms() const
         }
         return MakeLocalVarsArray(std::map<std::string, double>(worldPlayer->localVars.begin(), worldPlayer->localVars.end()));
     }
-    if (!isPlayer && worldPlayer != impl_->context.playersInWorld.end())
+    // The same live read-only content projection must be available when
+    // getPCInWorld resolves to the caller's actual player handle. Keep the
+    // peer-only quest/variable methods on their existing path.
+    if ((isPlayer && name == "getContentState") || (!isPlayer && worldPlayer != impl_->context.playersInWorld.end()))
     {
-        const MapSession*                  target  = key.actorId <= std::numeric_limits<std::uint32_t>::max() && impl_->context.sessions != nullptr
+        const MapSession*                  target  = isPlayer ? &session
+                                                     : key.actorId <= std::numeric_limits<std::uint32_t>::max() && impl_->context.sessions != nullptr
                                                          ? impl_->context.sessions->FindSessionByCharacterId(static_cast<std::uint32_t>(key.actorId))
                                                          : nullptr;
         const std::optional<std::uint32_t> questId = (name == "getQuestState" || name == "setQuestFlag" || name == "setQuestCounter") && !arguments.empty()
@@ -651,10 +655,14 @@ ArmResult CallEntityScope::CallWorldPlayerArms() const
                 state.emplace("privateAreaType", static_cast<double>(targetCharacter.currentPrivateAreaType));
             }
             // The run the target stands in is its own, or its owner's.
-            const MapSession* owner       = target->contentParticipation.has_value()
-                                                ? impl_->context.sessions->GetSession(target->contentParticipation->ownerSessionId)
-                                                : target;
-            const auto        runningArea = [owner](auto matches) -> const MapContentAreaState*
+            const MapSession* owner = target;
+            if (target->contentParticipation.has_value())
+            {
+                owner = impl_->context.sessions != nullptr
+                            ? impl_->context.sessions->GetSession(target->contentParticipation->ownerSessionId)
+                            : nullptr;
+            }
+            const auto runningArea = [owner](auto matches) -> const MapContentAreaState*
             {
                 if (owner == nullptr)
                 {

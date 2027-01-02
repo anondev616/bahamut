@@ -722,11 +722,22 @@ TEST_CASE("Door server init return params compose into script actor init params"
         0x04, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78, 0x00, 0x10, 0x20, 0x30, 0x40, 0x03
     };
     REQUIRE(fragment == expectedFragment);
+    CHECK(bahamut::map::BuildDoorServerInitReturnParams(0x12345678, 0x10203040, true) == expectedFragment);
+
+    auto expectedClosed   = expectedFragment;
+    expectedClosed.back() = 0x04;
+    const auto closed     = bahamut::map::BuildDoorServerInitReturnParams(0x12345678, 0x10203040, false);
+    CHECK(closed == expectedClosed);
+
     const auto                      composed = bahamut::map::BuildScriptActorInitParams("/A", 0x12345678, fragment);
     const std::vector<std::uint8_t> expected = {
         0x02, '/', 'A', 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x12, 0x34, 0x56, 0x78, 0x04, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78, 0x00, 0x10, 0x20, 0x30, 0x40, 0x03, 0x0F
     };
     CHECK(composed == expected);
+
+    auto expectedClosedComposed                               = expected;
+    expectedClosedComposed[expectedClosedComposed.size() - 2] = 0x04;
+    CHECK(bahamut::map::BuildScriptActorInitParams("/A", 0x12345678, closed) == expectedClosedComposed);
 }
 
 TEST_CASE("Battle NPC init return params carry the parts exists tail", "[map][script-actor-spawn]")

@@ -613,6 +613,7 @@ void MapRuntime::SetForcedInstanceActorSpawn(
     forcedInstanceActorSpawn_ = std::move(actors);
     RebuildQuestGateIndex();
     Movement().InvalidateApproachDoors();
+    Movement().ConfigureStrongholdGates();
 }
 
 std::size_t MapRuntime::ForcedInstanceActorSpawnCount() const noexcept

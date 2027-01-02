@@ -109,6 +109,8 @@ struct MapContentActorState
     std::uint8_t subStatGuard = 0;
     // charaWork.property[0] from setTargetable; unset keeps the actor class's.
     std::optional<bool> targetable;
+    // Replayed through DoorServer initialization when a participant streams the gate again.
+    bool mapObjectOpen = false;
 };
 
 // A telegraph a duty script hands the trusts: a circle (x1, z1, radius) or a lane from

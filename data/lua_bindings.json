@@ -7061,6 +7061,19 @@
     },
     {
       "owner": "BahamutContentActor",
+      "name": "playBgAnimation",
+      "kind": "function",
+      "source": "src/map/lua/lua_content_bindings.cpp",
+      "parameters": [
+        { "name": "animation", "type": "string", "optional": false },
+        { "name": "offsetSeconds", "type": "integer", "optional": true },
+        { "name": "plainFirst", "type": "boolean", "optional": true }
+      ],
+      "returns": [],
+      "notes": "Plays a background scheduler. Owned map-object gates retain their open state for re-streaming and notify loaded participants of the same live instance."
+    },
+    {
+      "owner": "BahamutContentActor",
       "name": "actorId",
       "kind": "field",
       "source": "src/map/lua/lua_host_runtime.cpp",

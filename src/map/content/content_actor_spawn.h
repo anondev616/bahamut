@@ -57,8 +57,9 @@ struct ContentActorSpawnMetadata
     // A PushTrigger record narrows the 1090189-shaped circle. Zero keeps radius 6.
     float pushRadius = 0.0F;
     // npcWork.pushCommand and its priority. Zero sends neither.
-    std::uint16_t pushCommand         = 0;
-    std::uint8_t  pushCommandPriority = 0;
+    std::uint16_t                                 pushCommand         = 0;
+    std::uint8_t                                  pushCommandPriority = 0;
+    std::optional<ScriptActorMapObjectProperties> mapObjectProperties = std::nullopt;
 };
 
 [[nodiscard]] std::vector<std::uint8_t> BuildContentSpawnInitReturnParams(

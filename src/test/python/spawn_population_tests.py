@@ -305,7 +305,12 @@ class IncomingSqlOwnerIntegrationTests(unittest.TestCase):
             for spawn_id, quest_id in _seed_rows("actor_spawn_quest_gates")
         ]
         # The ten below are the Com0g6 echo and Com0l6/Com0u6 landing gates.
-        self.assertEqual(len(gates), 154)
+        # Double Dragoon adds its meeting and four specific quest coffers.
+        self.assertEqual(len(gates), 159)
+        self.assertEqual(
+            {pair for pair in gates if pair[1] == 111324},
+            {(spawn, 111324) for spawn in range(3469, 3474)},
+        )
         declared = [
             (3243, 111406),
             (3244, 111806),

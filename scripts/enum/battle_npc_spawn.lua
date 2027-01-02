@@ -821,4 +821,16 @@ bahamut.battleNpcSpawn =
         SUPARNA_1                    = 239040,
         CHIRADA_1                    = 239041,
     },
+
+    THE_AURUM_VALE =
+    {
+        VALE_WASP_1                  = 245900,
+        VALE_WASP_2                  = 245901,
+        VALE_WASP_3                  = 245902,
+        VALE_WASP_4                  = 245903,
+        VALE_DIREMITE_1              = 245904,
+        VALE_DIREMITE_2              = 245905,
+        VALE_DIREMITE_3              = 245906,
+        VALE_DIREMITE_4              = 245907,
+    },
 }

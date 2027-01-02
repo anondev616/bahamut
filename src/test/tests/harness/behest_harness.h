@@ -65,6 +65,8 @@ public:
         spawn.poolOverrides.hp       = 100;
         spawn.level                  = 1;
         spawn.maxLevel               = 1;
+        // Match the actor roster to the fixture's single-zone ambient population.
+        app.Runtime().SetForcedInstanceActorSpawn(ProductionActorSpawnDefinitions(warden->spawn.zoneId));
         app.Runtime().SetAmbientMobSpawns({ spawn });
         map::AetheryteSpawnRegistry returns;
         returns.Install({ 1280002, warden->spawn.zoneId, { 10, 0, 0, 0 } });

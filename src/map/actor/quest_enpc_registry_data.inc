@@ -6,7 +6,7 @@ namespace detail
 [[nodiscard]] inline std::vector<QuestEnpcRegistryEntry> MakeStarterQuestEnpcRegistryEntries()
 {
     std::vector<QuestEnpcRegistryEntry> entries;
-    entries.reserve(507);
+    entries.reserve(508);
 
     {
         QuestEnpcRegistryEntry entry;
@@ -3931,6 +3931,7 @@ namespace detail
         entry.altUniqueIds.push_back("Pld0j1_Battle_Entry");
         entry.altUniqueIds.push_back("Drg0j1_Battle_Entry");
         entry.altUniqueIds.push_back("Brd0j1_Battle_Entry");
+        entry.altUniqueIds.push_back("Drg0j4_Meeting");
         entry.conditions.pushWithCircleEventConditions.push_back({ "pushDefault", 6.0F, false, true, true });
         entries.push_back(std::move(entry));
     }
@@ -4365,6 +4366,17 @@ namespace detail
         QuestEnpcRegistryEntry entry;
         entry.actorClassId = 1001936;
         entry.uniqueId = "Pukno_Poki";
+        entry.conditions.talkEventConditions.push_back({ 4, 0, "talkDefault" });
+        entries.push_back(std::move(entry));
+    }
+
+    {
+        QuestEnpcRegistryEntry entry;
+        entry.actorClassId = 1200164;
+        entry.uniqueId = "Drg0j4_Armet";
+        entry.altUniqueIds.push_back("Drg0j4_Gauntlets");
+        entry.altUniqueIds.push_back("Drg0j4_Greaves");
+        entry.altUniqueIds.push_back("Drg0j4_Breeches");
         entry.conditions.talkEventConditions.push_back({ 4, 0, "talkDefault" });
         entries.push_back(std::move(entry));
     }

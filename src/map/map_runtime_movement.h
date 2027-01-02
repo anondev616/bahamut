@@ -76,6 +76,10 @@ public:
     void TickFerryVoyage(std::uint32_t sessionId, std::int64_t nowUtcMillis);
     // Swings approach doors open for players near them and shut again. The event tick calls it on
     // every poll and it scans on its own interval. The clock only needs to be monotonic.
+    void ConfigureStrongholdGates();
+    void OnGatekeeperDefeated(std::uint32_t bnpcId);
+    bool OnGatekeeperCorpseRemoved(std::uint32_t bnpcId, std::uint64_t generation, std::uint64_t nowMillis);
+    void OnGatekeeperSpawned(std::uint32_t bnpcId);
     void TickApproachDoors(std::int64_t nowMillis);
     // The spawn definitions changed, so the door table is resolved again on the next tick.
     void                                           InvalidateApproachDoors();
@@ -402,6 +406,19 @@ private:
     std::unordered_map<std::uint32_t, std::size_t> approachDoorIndex_;
     bool                                           approachDoorsStale_         = true;
     std::int64_t                                   nextApproachDoorScanMillis_ = 0;
+
+    struct PublicStrongholdGate
+    {
+        std::uint32_t                                    actorId      = 0;
+        std::uint16_t                                    openMessage  = 0;
+        std::uint16_t                                    closeMessage = 0;
+        std::vector<std::uint32_t>                       keepers;
+        std::unordered_map<std::uint32_t, std::uint64_t> defeated;
+        bool                                             open = false;
+    };
+
+    void                              SetStrongholdGateOpen(PublicStrongholdGate& gate, bool open, bool broadcast);
+    std::vector<PublicStrongholdGate> strongholdGates_;
 
     MapRuntime& runtime_;
 };

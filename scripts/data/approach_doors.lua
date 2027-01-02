@@ -17,6 +17,14 @@ bahamut.approachDoors =
         zaharakGate = { openRadius = 10, holdRadius = 13, verticalTolerance = 6, closeDelayMillis = 4500 },
         natalanGate = { openRadius = 15, holdRadius = 18, verticalTolerance = 6, closeDelayMillis = 4500 },
     },
+    -- The public mines gates are kill-triggered, not proximity doors. These are
+    -- calibrated local BNPC spawn bindings; see DOUBLE_DRAGOON_EVIDENCE.md.
+    guardedGates =
+    {
+        -- WorldMaster 60043–60046: the named blast-door open/close notifications.
+        Seadun6_Door_Centralfurnaces = { keepers = { 137156 }, openMessage = 60043, closeMessage = 60044 },
+        Seadun6_Door_Dome2605 = { keepers = { 137228, 137152 }, openMessage = 60045, closeMessage = 60046 },
+    },
     doors =
     {
         Ferry_Door1_Thantonoscea = { rule = 'ferry' },
